@@ -1,0 +1,1 @@
+-- baseline: schema will be built incrementally via versioned migrations
