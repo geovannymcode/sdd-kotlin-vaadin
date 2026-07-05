@@ -1,0 +1,86 @@
+{
+  "feature": "2026-07-03-crear-cliente",
+  "active_task": null,
+  "tasks": [
+    {
+      "id": "T-001",
+      "name": "Persistencia — Customer entity, CustomerRepository, V2 migration",
+      "phase": "pending",
+      "track": "backend",
+      "acs": ["AC-010", "NFR-004", "NFR-005"],
+      "files": [
+        "src/main/kotlin/com/geovannycode/customer/internal/Customer.kt",
+        "src/main/kotlin/com/geovannycode/customer/internal/CustomerRepository.kt",
+        "src/main/resources/db/migration/V2__create_customers.sql"
+      ],
+      "test_file": "src/test/kotlin/com/geovannycode/customer/internal/CustomerRepositoryTest.kt"
+    },
+    {
+      "id": "T-002",
+      "name": "Servicio — CustomerService interface, DTOs, DuplicateEmailException, CustomerServiceImpl",
+      "phase": "pending",
+      "track": "backend",
+      "acs": ["AC-001", "AC-009", "AC-010"],
+      "files": [
+        "src/main/kotlin/com/geovannycode/customer/api/CustomerService.kt",
+        "src/main/kotlin/com/geovannycode/customer/api/CustomerRequest.kt",
+        "src/main/kotlin/com/geovannycode/customer/api/CustomerResponse.kt",
+        "src/main/kotlin/com/geovannycode/customer/api/DuplicateEmailException.kt",
+        "src/main/kotlin/com/geovannycode/customer/internal/CustomerServiceImpl.kt"
+      ],
+      "test_file": "src/test/kotlin/com/geovannycode/customer/internal/CustomerServiceImplTest.kt",
+      "depends_on": ["T-001"]
+    },
+    {
+      "id": "T-003",
+      "name": "HTTP — CustomerController, CustomerExceptionHandler",
+      "phase": "pending",
+      "track": "backend",
+      "acs": ["AC-001", "AC-002", "AC-003", "AC-004", "AC-005", "AC-006", "AC-007", "AC-008", "AC-009"],
+      "files": [
+        "src/main/kotlin/com/geovannycode/customer/api/CustomerController.kt",
+        "src/main/kotlin/com/geovannycode/customer/api/CustomerExceptionHandler.kt"
+      ],
+      "test_file": "src/test/kotlin/com/geovannycode/customer/api/CustomerControllerTest.kt",
+      "depends_on": ["T-002"]
+    },
+    {
+      "id": "T-004",
+      "name": "UI — MainLayout, CustomerFormModel, CustomerCreateView (estructura)",
+      "phase": "pending",
+      "track": "frontend",
+      "acs": ["AC-011"],
+      "files": [
+        "src/main/kotlin/com/geovannycode/customer/ui/MainLayout.kt",
+        "src/main/kotlin/com/geovannycode/customer/ui/CustomerFormModel.kt",
+        "src/main/kotlin/com/geovannycode/customer/ui/CustomerCreateView.kt"
+      ],
+      "test_file": "src/test/kotlin/com/geovannycode/customer/ui/CustomerCreateViewTest.kt",
+      "depends_on": []
+    },
+    {
+      "id": "T-005",
+      "name": "UI — Binder + validación inline",
+      "phase": "pending",
+      "track": "frontend",
+      "acs": ["AC-015"],
+      "files": [
+        "src/main/kotlin/com/geovannycode/customer/ui/CustomerCreateView.kt"
+      ],
+      "test_file": "src/test/kotlin/com/geovannycode/customer/ui/CustomerCreateViewValidationTest.kt",
+      "depends_on": ["T-004"]
+    },
+    {
+      "id": "T-006",
+      "name": "UI — Wiring: submit handler, notificación, reset",
+      "phase": "pending",
+      "track": "frontend",
+      "acs": ["AC-012", "AC-013", "AC-014"],
+      "files": [
+        "src/main/kotlin/com/geovannycode/customer/ui/CustomerCreateView.kt"
+      ],
+      "test_file": "src/test/kotlin/com/geovannycode/customer/ui/CustomerCreateViewSuccessTest.kt",
+      "depends_on": ["T-005", "T-002"]
+    }
+  ]
+}

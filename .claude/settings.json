@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(./mvnw:*)",
+      "Bash(docker compose:*)",
+      "Read",
+      "Edit",
+      "Write"
+    ],
+    "deny": []
+  }
+}

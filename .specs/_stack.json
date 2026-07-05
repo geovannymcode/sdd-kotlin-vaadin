@@ -1,0 +1,55 @@
+{
+  "language": "Kotlin",
+  "language_version": "2.3.21",
+  "java_version": "25",
+  "framework": "Spring Boot",
+  "framework_version": "4.1.0",
+  "build_tool": "Maven",
+  "maven_wrapper": true,
+  "ui": "Vaadin Flow",
+  "ui_version": "25.2.0",
+  "database": "PostgreSQL",
+  "database_version": "17 (target)",
+  "migration_tool": "Flyway",
+  "flyway_present": true,
+  "flyway_dialect_module": "flyway-database-postgresql",
+  "group_id": "com.geovannycode",
+  "artifact_id": "sdd-kotlin-vaadin",
+  "base_package": "com.geovannycode",
+  "main_source_dir": "src/main/kotlin",
+  "test_source_dir": "src/test/kotlin",
+  "included_dependencies": [
+    "spring-boot-starter-data-jpa",
+    "spring-boot-starter-flyway",
+    "spring-boot-starter-validation",
+    "spring-boot-starter-webmvc",
+    "vaadin-spring-boot-starter",
+    "vaadin-dev (optional, devtools)",
+    "flyway-database-postgresql",
+    "kotlin-reflect",
+    "kotlin-stdlib",
+    "jackson-module-kotlin",
+    "postgresql (runtime)"
+  ],
+  "included_test_dependencies": [
+    "spring-boot-starter-data-jpa-test",
+    "spring-boot-starter-flyway-test",
+    "spring-boot-starter-validation-test",
+    "spring-boot-starter-webmvc-test",
+    "kotlin-test-junit5"
+  ],
+  "missing_test_dependencies": [
+    "testcontainers-postgresql",
+    "karibu-testing",
+    "archunit"
+  ],
+  "kotlin_compiler_plugins": [
+    "spring",
+    "jpa",
+    "all-open"
+  ],
+  "kotlin_compiler_flags": [
+    "-Xjsr305=strict",
+    "-Xannotation-default-target=param-property"
+  ]
+}
