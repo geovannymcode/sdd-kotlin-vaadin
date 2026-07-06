@@ -5,7 +5,7 @@
     {
       "id": "T-001",
       "name": "Persistencia — Customer entity, CustomerRepository, V2 migration",
-      "phase": "pending",
+      "phase": "done",
       "track": "backend",
       "acs": ["AC-010", "NFR-004", "NFR-005"],
       "files": [
@@ -18,7 +18,7 @@
     {
       "id": "T-002",
       "name": "Servicio — CustomerService interface, DTOs, DuplicateEmailException, CustomerServiceImpl",
-      "phase": "pending",
+      "phase": "done",
       "track": "backend",
       "acs": ["AC-001", "AC-009", "AC-010"],
       "files": [
@@ -34,7 +34,7 @@
     {
       "id": "T-003",
       "name": "HTTP — CustomerController, CustomerExceptionHandler",
-      "phase": "pending",
+      "phase": "done",
       "track": "backend",
       "acs": ["AC-001", "AC-002", "AC-003", "AC-004", "AC-005", "AC-006", "AC-007", "AC-008", "AC-009"],
       "files": [
@@ -47,7 +47,7 @@
     {
       "id": "T-004",
       "name": "UI — MainLayout, CustomerFormModel, CustomerCreateView (estructura)",
-      "phase": "pending",
+      "phase": "done",
       "track": "frontend",
       "acs": ["AC-011"],
       "files": [
@@ -61,7 +61,7 @@
     {
       "id": "T-005",
       "name": "UI — Binder + validación inline",
-      "phase": "pending",
+      "phase": "done",
       "track": "frontend",
       "acs": ["AC-015"],
       "files": [
@@ -73,7 +73,7 @@
     {
       "id": "T-006",
       "name": "UI — Wiring: submit handler, notificación, reset",
-      "phase": "pending",
+      "phase": "done",
       "track": "frontend",
       "acs": ["AC-012", "AC-013", "AC-014"],
       "files": [
