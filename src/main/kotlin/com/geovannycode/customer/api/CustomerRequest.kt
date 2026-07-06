@@ -18,5 +18,13 @@ data class CustomerRequest(
     @field:NotBlank
     @field:Size(max = 20)
     @field:Pattern(regexp = "^\\+?[0-9]+$")
-    val telefono: String
+    val telefono: String,
+
+    @field:NotBlank
+    @field:Size(max = 255)
+    val apellido: String = "",
+
+    @field:NotBlank
+    @field:Size(max = 255)
+    val direccion: String = ""
 )

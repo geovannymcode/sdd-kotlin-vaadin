@@ -31,7 +31,9 @@ class CustomerRepositoryTest {
         val customer = Customer(
             nombre = "Juan García",
             email = "juan@example.com",
-            telefono = "+573001234567"
+            telefono = "+573001234567",
+            apellido = "Pérez",
+            direccion = "Calle 123 #45-67"
         )
 
         val saved = repository.save(customer)
@@ -40,12 +42,20 @@ class CustomerRepositoryTest {
         assertThat(saved.nombre).isEqualTo("Juan García")
         assertThat(saved.email).isEqualTo("juan@example.com")
         assertThat(saved.telefono).isEqualTo("+573001234567")
+        assertThat(saved.apellido).isEqualTo("Pérez")
+        assertThat(saved.direccion).isEqualTo("Calle 123 #45-67")
     }
 
     @Test
     fun `should find customer by email case insensitive`() {
         repository.save(
-            Customer(nombre = "Juan García", email = "juan@example.com", telefono = "3001234567")
+            Customer(
+                nombre = "Juan García",
+                email = "juan@example.com",
+                telefono = "3001234567",
+                apellido = "Pérez",
+                direccion = "Calle 123 #45-67"
+            )
         )
 
         assertThat(repository.existsByEmailIgnoreCase("juan@example.com")).isTrue()
@@ -58,11 +68,23 @@ class CustomerRepositoryTest {
     fun `should reject duplicate email at db level`() {
         try {
             repository.saveAndFlush(
-                Customer(nombre = "Juan García", email = "dup@example.com", telefono = "3001234567")
+                Customer(
+                    nombre = "Juan García",
+                    email = "dup@example.com",
+                    telefono = "3001234567",
+                    apellido = "Pérez",
+                    direccion = "Calle 123 #45-67"
+                )
             )
             assertThrows<DataIntegrityViolationException> {
                 repository.saveAndFlush(
-                    Customer(nombre = "Otra Persona", email = "dup@example.com", telefono = "9876543210")
+                    Customer(
+                        nombre = "Otra Persona",
+                        email = "dup@example.com",
+                        telefono = "9876543210",
+                        apellido = "Gómez",
+                        direccion = "Carrera 8 #10-20"
+                    )
                 )
             }
         } finally {

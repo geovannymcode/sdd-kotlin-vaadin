@@ -28,7 +28,9 @@ class CustomerServiceImplTest {
         val request = CustomerRequest(
             nombre = "Juan García",
             email = "Juan@Example.com",
-            telefono = "+573001234567"
+            telefono = "+573001234567",
+            apellido = "Pérez",
+            direccion = "Calle 123 #45-67"
         )
         whenever(repository.existsByEmailIgnoreCase("juan@example.com")).thenReturn(false)
         whenever(repository.save(any())).thenAnswer { it.arguments[0] as Customer }
@@ -40,6 +42,8 @@ class CustomerServiceImplTest {
         verify(repository).save(captor.capture())
         assertThat(captor.firstValue.email).isEqualTo("juan@example.com")
         assertThat(captor.firstValue.nombre).isEqualTo("Juan García")
+        assertThat(captor.firstValue.apellido).isEqualTo("Pérez")
+        assertThat(captor.firstValue.direccion).isEqualTo("Calle 123 #45-67")
     }
 
     @Test
@@ -47,7 +51,9 @@ class CustomerServiceImplTest {
         val request = CustomerRequest(
             nombre = "Juan García",
             email = "juan@example.com",
-            telefono = "+573001234567"
+            telefono = "+573001234567",
+            apellido = "Pérez",
+            direccion = "Calle 123 #45-67"
         )
         whenever(repository.existsByEmailIgnoreCase("juan@example.com")).thenReturn(true)
 

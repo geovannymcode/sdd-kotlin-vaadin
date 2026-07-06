@@ -19,6 +19,10 @@ class Customer(
     val email: String,
     @Column(nullable = false, length = 20)
     val telefono: String,
+    @Column(nullable = false, length = 255)
+    val apellido: String = "",
+    @Column(nullable = false, length = 255)
+    val direccion: String = "",
     @Id
     val id: UUID = UUID.randomUUID()
 )

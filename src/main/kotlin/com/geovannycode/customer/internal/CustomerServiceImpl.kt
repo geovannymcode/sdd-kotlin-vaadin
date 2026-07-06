@@ -21,7 +21,9 @@ class CustomerServiceImpl(
         val customer = Customer(
             nombre = request.nombre,
             email = normalizedEmail,
-            telefono = request.telefono
+            telefono = request.telefono,
+            apellido = request.apellido,
+            direccion = request.direccion
         )
 
         val saved = repository.save(customer)

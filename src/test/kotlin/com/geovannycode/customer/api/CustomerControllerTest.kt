@@ -32,7 +32,9 @@ class CustomerControllerTest {
         mockMvc.perform(
             post("/api/customers")
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("""{"nombre":"Juan García","email":"juan@example.com","telefono":"+573001234567"}""")
+                .content(
+                    """{"nombre":"Juan García","email":"juan@example.com","telefono":"+573001234567","apellido":"Pérez","direccion":"Calle 123 #45-67"}"""
+                )
         )
             .andExpect(status().isCreated)
             .andExpect(jsonPath("$.id").value(id.toString()))
@@ -115,13 +117,67 @@ class CustomerControllerTest {
     }
 
     @Test
+    fun `POST blank apellido returns 400 with ProblemDetail`() {
+        mockMvc.perform(
+            post("/api/customers")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    """{"nombre":"Juan García","email":"juan@example.com","telefono":"+573001234567","apellido":"","direccion":"Calle 123 #45-67"}"""
+                )
+        )
+            .andExpect(status().isBadRequest)
+            .andExpect(content().contentTypeCompatibleWith("application/problem+json"))
+    }
+
+    @Test
+    fun `POST apellido too long returns 400`() {
+        val longApellido = "A".repeat(256)
+        mockMvc.perform(
+            post("/api/customers")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    """{"nombre":"Juan García","email":"juan@example.com","telefono":"+573001234567","apellido":"$longApellido","direccion":"Calle 123 #45-67"}"""
+                )
+        )
+            .andExpect(status().isBadRequest)
+    }
+
+    @Test
+    fun `POST blank direccion returns 400 with ProblemDetail`() {
+        mockMvc.perform(
+            post("/api/customers")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    """{"nombre":"Juan García","email":"juan@example.com","telefono":"+573001234567","apellido":"Pérez","direccion":""}"""
+                )
+        )
+            .andExpect(status().isBadRequest)
+            .andExpect(content().contentTypeCompatibleWith("application/problem+json"))
+    }
+
+    @Test
+    fun `POST direccion too long returns 400`() {
+        val longDireccion = "A".repeat(256)
+        mockMvc.perform(
+            post("/api/customers")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    """{"nombre":"Juan García","email":"juan@example.com","telefono":"+573001234567","apellido":"Pérez","direccion":"$longDireccion"}"""
+                )
+        )
+            .andExpect(status().isBadRequest)
+    }
+
+    @Test
     fun `POST duplicate email returns 409 with ProblemDetail`() {
         whenever(customerService.create(any())).thenThrow(DuplicateEmailException("juan@example.com"))
 
         mockMvc.perform(
             post("/api/customers")
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("""{"nombre":"Juan García","email":"juan@example.com","telefono":"+573001234567"}""")
+                .content(
+                    """{"nombre":"Juan García","email":"juan@example.com","telefono":"+573001234567","apellido":"Pérez","direccion":"Calle 123 #45-67"}"""
+                )
         )
             .andExpect(status().isConflict)
             .andExpect(content().contentTypeCompatibleWith("application/problem+json"))
