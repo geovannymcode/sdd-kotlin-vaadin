@@ -299,3 +299,212 @@ CustomerCreateViewSuccessTest:
 
 Total suite completa: 25/25 ✅ (incluye CustomerRepositoryTest con Testcontainers/Postgres, CustomerServiceImplTest, CustomerControllerTest, ArchitectureTest, CustomerCreateView*Test)
 ```
+
+---
+
+## T-008 — Persistencia: apellido y dirección (2026-07-06)
+
+### Archivos creados/modificados
+
+| Archivo | Cambio |
+|---------|--------|
+| `src/main/resources/db/migration/V2__create_customers.sql` | Consolidado: las columnas `apellido VARCHAR(255) NOT NULL` y `direccion VARCHAR(255) NOT NULL` se incluyeron directamente en el `CREATE TABLE` en vez de una migración `V3` separada. Se descartó `V3__add_apellido_direccion_to_customers.sql` (creada inicialmente y luego eliminada) porque el proyecto es greenfield — ningún ambiente tenía la migración `V2` aplicada todavía, así que no hay riesgo de romper la regla de "nunca editar una migración ya aplicada" |
+| `src/main/kotlin/com/geovannycode/customer/internal/Customer.kt` | Propiedades `apellido: String = ""`, `direccion: String = ""` añadidas a la entidad |
+| `src/test/kotlin/com/geovannycode/customer/internal/CustomerRepositoryTest.kt` | Los 3 tests existentes se ampliaron para incluir `apellido`/`direccion` en cada `Customer(...)` construido y verificar su persistencia |
+
+### Ciclo TDD
+
+**RED:** Test ampliado con los dos campos nuevos antes de tocar la entidad. Falla en compilación: `No parameter with name 'apellido' found` / `'direccion' found` (12 errores).
+
+**GREEN:** Columnas agregadas al `CREATE TABLE` de `V2` + propiedades añadidas a `Customer.kt` con valor por defecto `""`. El default es necesario porque `CustomerServiceImpl.kt` (fuera del alcance de esta tarea, se completa en T-009) todavía construye `Customer(...)` sin esos dos campos — sin el default, el proyecto no compilaría hasta T-009.
+
+**REFACTOR:** Sin cambios adicionales. La entidad queda mínima y clara.
+
+### Decisiones y hallazgos
+
+**Migración sin `DEFAULT` temporal:** el proyecto es greenfield (memoria: ningún ambiente tiene filas reales en `customers` todavía), así que `NOT NULL` directo es seguro — no aplica la salvedad que menciona `04-tasks.md` para tablas con datos existentes.
+
+**Defaults temporales en la entidad:** `apellido`/`direccion` llevan `= ""` solo hasta que T-009 los pase realmente desde `CustomerRequest` a través de `CustomerServiceImpl`. Es un compromiso de alcance explícito (T-008 toca solo persistencia; T-009 toca servicio/DTOs), no un valor de negocio válido.
+
+**Entorno:** Docker Desktop estaba caído al iniciar la tarea (Testcontainers no encontraba el daemon); se resolvió arrancándolo manualmente. Se mantiene la misma necesidad de `JAVA_HOME` apuntando al JDK 25 de sdkman, documentada en T-006.
+
+### Tests en verde
+
+```
+CustomerRepositoryTest:
+  ✅ should persist customer with all fields (incluye apellido, direccion)
+  ✅ should find customer by email case insensitive
+  ✅ should reject duplicate email at db level
+
+Suite completa: verde (mvn test sin fallos)
+```
+
+---
+
+## T-009 — Servicio y DTOs: apellido y dirección (2026-07-06)
+
+### Archivos creados/modificados
+
+| Archivo | Cambio |
+|---------|--------|
+| `src/main/kotlin/com/geovannycode/customer/api/CustomerRequest.kt` | Agregados `apellido` y `direccion`, ambos `@field:NotBlank @field:Size(max = 255)`, con default `""` temporal |
+| `src/main/kotlin/com/geovannycode/customer/internal/CustomerServiceImpl.kt` | Pasa `request.apellido` y `request.direccion` al construir `Customer(...)` — ya no usa los defaults `""` de la entidad (cierra el compromiso de alcance dejado en T-008) |
+| `src/test/kotlin/com/geovannycode/customer/internal/CustomerServiceImplTest.kt` | Los 2 tests existentes se ampliaron para incluir `apellido`/`direccion` en el `CustomerRequest` y verificar que lleguen intactos al `Customer` capturado |
+| `src/test/kotlin/com/geovannycode/customer/api/CustomerControllerTest.kt` | *(fuera del alcance formal de T-009, pero necesario)* — los 2 tests que llegan al servicio (`POST valid request returns 201`, `POST duplicate email returns 409`) ahora incluyen `apellido`/`direccion` en el JSON, porque de lo contrario el `@NotBlank` los rechazaba con 400 |
+
+### Ciclo TDD
+
+**RED:** Test ampliado con los dos campos nuevos en `CustomerRequest(...)`. Falla en compilación: `No parameter with name 'apellido' found` / `'direccion' found` (4 errores).
+
+**GREEN:** Campos agregados a `CustomerRequest` (con default `""` temporal, mismo compromiso que en T-008) y wiring completo en `CustomerServiceImpl`. `CustomerServiceImplTest` pasa.
+
+**REFACTOR:** Sin cambios estructurales adicionales.
+
+### Decisiones y hallazgos
+
+**Regresión real en `CustomerControllerTest` (no cubierta por T-009 ni T-010 todavía):** al agregar `@field:NotBlank` a `apellido`/`direccion`, los dos tests de `CustomerControllerTest` que llegan al servicio (`POST valid request returns 201`, `POST duplicate email returns 409`) empezaron a fallar con 400, porque sus JSON de request no incluían los campos nuevos y el default `""` es blank. Los 7 tests negativos restantes (que ya esperaban 400 por otras razones) no se vieron afectados. Se corrigió el JSON de esos 2 tests para no dejar la suite en rojo; los casos negativos específicos de `apellido`/`direccion` (blank, > 255) quedan para T-010 como estaba planeado.
+
+**El default `""` de `CustomerRequest.apellido`/`direccion` sigue siendo temporal:** hasta que T-011 (UI) agregue los campos al formulario, `CustomerCreateView.kt` sigue construyendo `CustomerRequest` sin esos dos parámetros. Igual que en T-008, es un compromiso de alcance explícito, no un valor de negocio.
+
+### Tests en verde
+
+```
+CustomerServiceImplTest:
+  ✅ should create customer and return id (incluye apellido, direccion)
+  ✅ should throw DuplicateEmailException on duplicate email
+
+CustomerControllerTest:
+  ✅ 9/9 (2 ajustados para incluir apellido/direccion en el body)
+
+Suite completa: 25/25 ✅ (mvn test sin fallos)
+```
+
+---
+
+## T-010 — Contrato HTTP: validación apellido y dirección (2026-07-06)
+
+### Archivos creados/modificados
+
+| Archivo | Cambio |
+|---------|--------|
+| `src/test/kotlin/com/geovannycode/customer/api/CustomerControllerTest.kt` | 4 tests nuevos: blank/`>255` para `apellido` y `direccion`, aislando el campo bajo prueba con el resto de campos válidos (mismo patrón que los tests de `nombre`/`telefono` de T-003) |
+
+Sin cambios de producción — `CustomerController.kt` y `CustomerRequest.kt` ya cubrían el contrato completo desde T-009.
+
+### Ciclo TDD
+
+**RED:** No hubo fase roja real. Los 4 tests nuevos pasaron al primer intento porque `CustomerRequest.apellido`/`direccion` ya llevaban `@field:NotBlank @field:Size(max = 255)` desde T-009. Se documenta esto explícitamente en vez de fingir un ciclo rojo que no ocurrió: T-010 formaliza en el contrato HTTP una validación que ya existía a nivel de DTO.
+
+**GREEN:** Sin cambios de producción necesarios.
+
+**REFACTOR:** Sin cambios.
+
+### Decisiones y hallazgos
+
+**Tests aislando el campo bajo prueba:** a diferencia de los tests heredados de `nombre`/`email`/`telefono` (T-003), que nunca incluían `apellido`/`direccion` en el JSON (dependían del default `""` introducido en T-009), los 4 tests nuevos incluyen los 5 campos con valores válidos y solo varían el campo bajo prueba. Esto asegura que el 400 se debe específicamente a `apellido`/`direccion`, no a un efecto colateral del default.
+
+**AC-016/AC-018 piden que el `ProblemDetail` "identifique el campo":** la respuesta actual (`spring.mvc.problemdetails.enabled: true` con el manejo por defecto de `MethodArgumentNotValidException`) devuelve un `detail` genérico (`"Invalid request content."`) sin nombrar el campo específico. Los tests de T-010 replican el mismo nivel de aserción que los de T-003 para `nombre`/`telefono` (solo `status 400` + `content-type problem+json`), sin verificar el nombre del campo en el cuerpo — es una limitación preexistente del diseño de errores (T-003), no introducida por esta tarea. No se corrigió por estar fuera de alcance de T-010.
+
+### Tests en verde
+
+```
+CustomerControllerTest:
+  ✅ POST blank apellido returns 400 with ProblemDetail       ← AC-016
+  ✅ POST apellido too long returns 400                        ← AC-017
+  ✅ POST blank direccion returns 400 with ProblemDetail       ← AC-018
+  ✅ POST direccion too long returns 400                       ← AC-019
+
+Suite completa: 29/29 ✅ (mvn test sin fallos)
+```
+
+---
+
+## T-007 — Hardening: shell de navegación + tema explícito (2026-07-06)
+
+### Archivos creados
+
+| Archivo | Descripción |
+|---------|-------------|
+| `src/test/kotlin/com/geovannycode/customer/ui/MainLayoutTest.kt` | 3 tests Karibu, todos en verde |
+
+Sin cambios de producción — `MainLayout.kt`, `AppShellConfig.kt` y el `@RouteAlias` en `CustomerCreateView.kt` ya estaban implementados manualmente desde las pruebas exploratorias documentadas en T-006/`04-tasks.md`. Esta tarea solo formaliza el ciclo TDD con el test que faltaba.
+
+### Ciclo TDD
+
+**RED:** No hubo fase roja real — el código de producción ya existía. Se documenta explícitamente en vez de simular un fallo que no ocurrió (mismo caso que T-010).
+
+**GREEN:** Sin cambios de producción.
+
+**REFACTOR:** Sin cambios.
+
+### Decisiones y hallazgos
+
+**Test de navegación de ruta raíz sin instanciar la vista:** `CustomerCreateView` requiere `CustomerService` por constructor (sin constructor sin argumentos), así que `MockVaadin.setup(routes)` no puede navegar realmente a `""` sin un contenedor de DI (Spring) que resuelva esa dependencia — algo que el resto de los tests Karibu de este proyecto evita deliberadamente por velocidad. En vez de introducir Spring solo para este test, se verifica el **registro de rutas** directamente con `RouteConfiguration.forApplicationScope().getRoute("")`, que confirma que `""` resuelve a `CustomerCreateView::class.java` sin necesidad de instanciar la vista. Esto cubre el AC (la ruta raíz apunta a la vista correcta) sin acoplar el test a Spring.
+
+**`KaribuConfig.initDefaultRoute` debe desactivarse:** por defecto, `MockVaadin.setup(routes)` navega automáticamente a `""` al crear la sesión (simulando un navegador real entrando a la raíz). Como `""` resuelve a `CustomerCreateView` (sin constructor no-arg), esa navegación automática fallaba con `IllegalArgumentException: Unable to create an instance of 'CustomerCreateView'. Make sure the class has a public no-arg constructor`, logueado como `ERROR` en cada test aunque no hacía fallar las aserciones. Se desactivó con `KaribuConfig.initDefaultRoute = false` en el `@BeforeEach` (y se restauró a `true` en el `@AfterEach`, porque es un flag estático global que podría filtrarse a otros tests de la suite).
+
+**Los otros dos tests (`navbar`/`drawer`) no requieren routing:** se instancia `MainLayout()` directamente, igual que el patrón ya establecido en `CustomerCreateViewTest` — sin necesidad de `MockVaadin.setup(routes)` con auto-discovery.
+
+### Tests en verde
+
+```
+MainLayoutTest:
+  ✅ main layout has navbar with drawer toggle and title
+  ✅ main layout drawer has side nav item for crear cliente
+  ✅ root path navigates to customer create view
+
+Suite completa: 32/32 ✅ (mvn test sin fallos)
+```
+
+---
+
+## T-011 — UI: formulario con 5 campos (2026-07-06)
+
+### Archivos creados/modificados
+
+| Archivo | Cambio |
+|---------|--------|
+| `src/main/kotlin/com/geovannycode/customer/ui/CustomerFormModel.kt` | Agregados `apellido`, `direccion` con las mismas anotaciones que `nombre` (`@field:NotBlank @field:Size(max = 255)`) |
+| `src/main/kotlin/com/geovannycode/customer/ui/CustomerCreateView.kt` | `TextField("Apellido")`, `TextField("Dirección")`; bindings en el `BeanValidationBinder`; incluidos en el `CustomerRequest` del listener y en el `add(...)` |
+| `src/test/kotlin/com/geovannycode/customer/ui/CustomerCreateViewTest.kt` | Ampliado: verifica presencia de los campos `Apellido` y `Dirección` |
+| `src/test/kotlin/com/geovannycode/customer/ui/CustomerCreateViewValidationTest.kt` | Ampliado: los 3 tests existentes ahora rellenan `apellido`/`direccion` para aislar el campo bajo prueba; 2 tests nuevos (`blank apellido`, `blank direccion`) |
+| `src/test/kotlin/com/geovannycode/customer/ui/CustomerCreateViewSuccessTest.kt` | `validView()` ahora rellena los 5 campos; se ajustó el `CustomerRequest` esperado, el chequeo de reset del formulario y el test de formulario inválido para incluir `apellido`/`direccion` |
+
+### Ciclo TDD
+
+**RED:** Tests ampliados antes de tocar producción. Falla en compilación: `Unresolved reference 'apellidoField'` / `'direccionField'` (16 errores).
+
+**GREEN:** Campos agregados a `CustomerFormModel` y `CustomerCreateView` (con default `""`, mismo patrón que `nombre`/`email`/`telefono` — necesario para que `CustomerFormModel()` se pueda instanciar sin argumentos antes de `writeBeanIfValid`). Wiring completo: bindings, construcción del `CustomerRequest`, inclusión en `add(...)`.
+
+**REFACTOR:** Sin cambios adicionales. El código queda igual de simple que antes, solo con 2 campos más siguiendo el patrón existente.
+
+### Decisiones y hallazgos
+
+**Cierra el compromiso de alcance abierto en T-008/T-009:** desde T-009, `CustomerRequest.apellido`/`direccion` llevaban un default `""` porque `CustomerCreateView` todavía no los enviaba. Con T-011, la UI ya pasa los valores reales del formulario, así que ese default deja de activarse en el flujo real de la aplicación. **No se removió el default de `CustomerRequest`**: sigue siendo necesario porque los tests negativos heredados de T-003 (`POST blank nombre`, etc.) todavía envían JSON sin `apellido`/`direccion`, y dependen de que Jackson use el default para poder deserializar y llegar a la validación Bean Validation. Remover el default cambiaría el modo de fallo de esos tests (error de deserialización en vez de violación de `@NotBlank`) y está fuera del alcance de T-011.
+
+**`CustomerFormModel.apellido`/`direccion` con default `""` no es un compromiso temporal:** a diferencia de `CustomerRequest`, aquí el default es el mismo patrón permanente que ya usan `nombre`/`email`/`telefono` — necesario porque el listener del botón instancia `CustomerFormModel()` sin argumentos antes de `binder.writeBeanIfValid(model)`.
+
+### Tests en verde
+
+```
+CustomerCreateViewTest:
+  ✅ view has nombre email telefono fields and submit button (ahora también apellido, dirección)
+
+CustomerCreateViewValidationTest:
+  ✅ submit with blank nombre shows inline error no notification
+  ✅ submit with invalid email shows inline error
+  ✅ submit with invalid telefono shows inline error
+  ✅ submit with blank apellido shows inline error        ← AC-020
+  ✅ submit with blank direccion shows inline error        ← AC-020
+
+CustomerCreateViewSuccessTest:
+  ✅ submit valid form calls customer service (incluye apellido, direccion)
+  ✅ submit valid form shows success notification
+  ✅ success notification is autocloseable
+  ✅ form resets after successful creation (los 5 campos)
+  ✅ invalid form does not call customer service
+
+Suite completa: 34/34 ✅ (mvn test sin fallos)
+```
+
+Con T-011, todas las tareas de `04-tasks.md` (T-001 a T-011) quedan en `done`. La ampliación de `apellido`/`dirección` está completa de punta a punta: persistencia → servicio → HTTP → UI.

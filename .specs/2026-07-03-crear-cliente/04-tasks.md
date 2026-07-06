@@ -191,10 +191,90 @@ Los dos tracks arrancan en paralelo con T-001 y T-004. T-006 es el único punto 
 
 ---
 
+## Track Frontend (hardening post-T-006)
+
+### T-007 — Shell de navegación (MainLayout) + tema explícito
+
+**Descripción:** El `MainLayout` de T-004 era un `AppLayout()` vacío. Al probar manualmente la app aparecieron tres problemas: (1) warning de `AppShellConfigurator` faltante, (2) `MainLayout` sin `@Layout` no se registraba como shell, (3) sin tema declarado la UI se veía sin estilos (Vaadin 25 no carga Lumo por defecto). Esta tarea resuelve los tres y agrega un shell de navegación real (navbar + drawer + `SideNav`).
+
+**Archivos creados/modificados:**
+
+| Archivo | Cambio |
+|---------|--------|
+| `MainLayout.kt` | `@Layout`, navbar con `DrawerToggle` + título, drawer con `SideNav`/`SideNavItem` apuntando a `CustomerCreateView` (icono `VaadinIcon.USER`) |
+| `AppShellConfig.kt` | Nueva clase `AppShellConfigurator` con `@Theme(themeClass = Lumo::class)` |
+| `CustomerCreateView.kt` | `@RouteAlias(value = "", layout = MainLayout::class)` para que la ruta raíz también resuelva a la vista |
+
+**AC cubiertos:** AC-011 (refuerzo — la vista sigue siendo accesible y usable), ninguno nuevo — es hardening de infraestructura UI, no de negocio.
+
+**Test (red → green → refactor):**
+
+```
+test: MainLayoutTest (Karibu Testing)
+  - main_layout_has_navbar_with_drawer_toggle_and_title
+  - main_layout_drawer_has_side_nav_item_for_crear_cliente
+  - root_path_navigates_to_customer_create_view
+```
+
+**Dependencias previas:** T-004, T-006 completas.
+
+**Nota:** implementación ya aplicada manualmente durante pruebas exploratorias; falta escribir `MainLayoutTest.kt` y correr el ciclo TDD formal con `/build T-007`.
+
+---
+
+## Ampliación — nuevos campos `apellido` y `dirección`
+
+Spec actualizada en `01-spec.md` (AC-016 a AC-020). Ambos campos son obligatorios, máximo 255 caracteres, sin regla de formato adicional (igual que `nombre`). Se descompone en 4 tareas, replicando el patrón backend→frontend de T-001 a T-006.
+
+### T-008 — Persistencia: migración + entidad
+
+**Archivos:**
+- `src/main/resources/db/migration/V2__create_customers.sql` — columnas `apellido VARCHAR(255) NOT NULL` y `direccion VARCHAR(255) NOT NULL` incluidas directamente en el `CREATE TABLE` (proyecto greenfield sin datos existentes en ningún ambiente, no hay migración ya aplicada que proteger).
+- `customer/internal/Customer.kt` — agregar propiedades `apellido: String`, `direccion: String`.
+
+**AC:** AC-016, AC-017, AC-018, AC-019 (a nivel de persistencia), AC-010.
+**Test:** ampliar `CustomerRepositoryTest.kt` para persistir y leer los dos campos nuevos.
+**Depende de:** T-001 (ya completo).
+
+### T-009 — Servicio y DTOs
+
+**Archivos:**
+- `customer/api/CustomerRequest.kt` — agregar `apellido` (`@field:NotBlank @field:Size(max = 255)`) y `direccion` (`@field:NotBlank @field:Size(max = 255)`).
+- `customer/internal/CustomerServiceImpl.kt` — pasar los nuevos campos al construir `Customer`.
+
+**AC:** AC-016, AC-017, AC-018, AC-019.
+**Test:** ampliar `CustomerServiceImplTest.kt`.
+**Depende de:** T-008, T-002 (ya completo).
+
+### T-010 — Contrato HTTP
+
+**Archivos:** ninguno nuevo — `CustomerController.kt` ya delega en `CustomerRequest`/`CustomerService`; solo hay que ampliar los tests.
+
+**AC:** AC-001, AC-016, AC-017, AC-018, AC-019.
+**Test:** ampliar `CustomerControllerTest.kt` con casos de `apellido`/`dirección` en blanco y `> 255` caracteres.
+**Depende de:** T-009, T-003 (ya completo).
+
+### T-011 — UI: formulario con 5 campos
+
+**Archivos:**
+- `customer/ui/CustomerFormModel.kt` — agregar `apellido`, `direccion` con las mismas anotaciones que `nombre`.
+- `customer/ui/CustomerCreateView.kt` — agregar `TextField("Apellido")` y `TextField("Dirección")`, bindings en el `BeanValidationBinder`, incluirlos en `CustomerRequest` del listener y en el `add(...)`.
+
+**AC:** AC-011, AC-014, AC-020.
+**Test:** ampliar `CustomerCreateViewTest.kt`, `CustomerCreateViewValidationTest.kt` y `CustomerCreateViewSuccessTest.kt` con los 2 campos nuevos.
+**Depende de:** T-009, T-006 (ya completo).
+
+**Orden:** `T-008 → T-009 → T-010` (backend) y `T-009 → T-011` (frontend, puede arrancar en paralelo a T-010 una vez `CustomerRequest` esté ampliado).
+
+---
+
 ## Orden de ejecución sugerido
 
 ```
 T-001 → T-002 → T-003     (backend completo)
 T-004 → T-005             (UI scaffolding + validación, paralelo al backend)
 T-006                     (wiring final, cuando T-002 y T-005 están verdes)
+T-007                     (hardening: shell de navegación + tema, post-T-006)
+T-008 → T-009 → T-010     (ampliación backend: apellido + dirección)
+T-009 → T-011             (ampliación frontend: formulario con 5 campos)
 ```

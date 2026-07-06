@@ -81,6 +81,69 @@
       ],
       "test_file": "src/test/kotlin/com/geovannycode/customer/ui/CustomerCreateViewSuccessTest.kt",
       "depends_on": ["T-005", "T-002"]
+    },
+    {
+      "id": "T-007",
+      "name": "Hardening — MainLayout (navbar + drawer + SideNav) y tema Lumo explícito",
+      "phase": "done",
+      "track": "frontend",
+      "acs": ["AC-011"],
+      "files": [
+        "src/main/kotlin/com/geovannycode/customer/ui/MainLayout.kt",
+        "src/main/kotlin/com/geovannycode/customer/ui/AppShellConfig.kt",
+        "src/main/kotlin/com/geovannycode/customer/ui/CustomerCreateView.kt"
+      ],
+      "test_file": "src/test/kotlin/com/geovannycode/customer/ui/MainLayoutTest.kt",
+      "depends_on": ["T-004", "T-006"]
+    },
+    {
+      "id": "T-008",
+      "name": "Persistencia — agregar apellido y direccion a Customer",
+      "phase": "done",
+      "track": "backend",
+      "acs": ["AC-010", "AC-016", "AC-017", "AC-018", "AC-019"],
+      "files": [
+        "src/main/resources/db/migration/V2__create_customers.sql",
+        "src/main/kotlin/com/geovannycode/customer/internal/Customer.kt"
+      ],
+      "test_file": "src/test/kotlin/com/geovannycode/customer/internal/CustomerRepositoryTest.kt",
+      "depends_on": ["T-001"]
+    },
+    {
+      "id": "T-009",
+      "name": "Servicio y DTOs — apellido y direccion",
+      "phase": "done",
+      "track": "backend",
+      "acs": ["AC-016", "AC-017", "AC-018", "AC-019"],
+      "files": [
+        "src/main/kotlin/com/geovannycode/customer/api/CustomerRequest.kt",
+        "src/main/kotlin/com/geovannycode/customer/internal/CustomerServiceImpl.kt"
+      ],
+      "test_file": "src/test/kotlin/com/geovannycode/customer/internal/CustomerServiceImplTest.kt",
+      "depends_on": ["T-008", "T-002"]
+    },
+    {
+      "id": "T-010",
+      "name": "Contrato HTTP — validación apellido y direccion",
+      "phase": "done",
+      "track": "backend",
+      "acs": ["AC-001", "AC-016", "AC-017", "AC-018", "AC-019"],
+      "files": [],
+      "test_file": "src/test/kotlin/com/geovannycode/customer/api/CustomerControllerTest.kt",
+      "depends_on": ["T-009", "T-003"]
+    },
+    {
+      "id": "T-011",
+      "name": "UI — formulario con 5 campos (apellido, direccion)",
+      "phase": "done",
+      "track": "frontend",
+      "acs": ["AC-011", "AC-014", "AC-020"],
+      "files": [
+        "src/main/kotlin/com/geovannycode/customer/ui/CustomerFormModel.kt",
+        "src/main/kotlin/com/geovannycode/customer/ui/CustomerCreateView.kt"
+      ],
+      "test_file": "src/test/kotlin/com/geovannycode/customer/ui/CustomerCreateViewTest.kt",
+      "depends_on": ["T-009", "T-006"]
     }
   ]
 }
