@@ -30,7 +30,7 @@
 		<java.version>25</java.version>
 		<kotlin.version>2.3.21</kotlin.version>
 		<vaadin.version>25.2.0</vaadin.version>
-		<karibu.version>2.2.2</karibu.version>
+		<karibu.version>2.7.0</karibu.version>
 	</properties>
 	<dependencies>
 		<dependency>
@@ -125,6 +125,12 @@
 			<groupId>com.tngtech.archunit</groupId>
 			<artifactId>archunit-junit5</artifactId>
 			<version>1.4.2</version>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.mockito.kotlin</groupId>
+			<artifactId>mockito-kotlin</artifactId>
+			<version>5.4.0</version>
 			<scope>test</scope>
 		</dependency>
 	</dependencies>
