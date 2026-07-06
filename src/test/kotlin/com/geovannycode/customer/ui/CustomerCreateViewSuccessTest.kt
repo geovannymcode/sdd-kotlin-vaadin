@@ -39,6 +39,8 @@ class CustomerCreateViewSuccessTest {
         view.nombreField.value = "Juan García"
         view.emailField.value = "juan@example.com"
         view.telefonoField.value = "+573001234567"
+        view.apellidoField.value = "Pérez"
+        view.direccionField.value = "Calle 123 #45-67"
         return view
     }
 
@@ -52,7 +54,9 @@ class CustomerCreateViewSuccessTest {
             CustomerRequest(
                 nombre = "Juan García",
                 email = "juan@example.com",
-                telefono = "+573001234567"
+                telefono = "+573001234567",
+                apellido = "Pérez",
+                direccion = "Calle 123 #45-67"
             )
         )
     }
@@ -85,6 +89,8 @@ class CustomerCreateViewSuccessTest {
         assertThat(view.nombreField.value).isEmpty()
         assertThat(view.emailField.value).isEmpty()
         assertThat(view.telefonoField.value).isEmpty()
+        assertThat(view.apellidoField.value).isEmpty()
+        assertThat(view.direccionField.value).isEmpty()
     }
 
     @Test
@@ -92,6 +98,8 @@ class CustomerCreateViewSuccessTest {
         val view = CustomerCreateView(customerService)
         view.emailField.value = "juan@example.com"
         view.telefonoField.value = "+573001234567"
+        view.apellidoField.value = "Pérez"
+        view.direccionField.value = "Calle 123 #45-67"
         // nombreField blank
 
         view.submitButton._click()

@@ -31,6 +31,8 @@ class CustomerCreateViewTest {
         view._get<TextField> { label = "Nombre" }
         view._get<TextField> { label = "Email" }
         view._get<TextField> { label = "Teléfono" }
+        view._get<TextField> { label = "Apellido" }
+        view._get<TextField> { label = "Dirección" }
         view._get<Button> { text = "Crear cliente" }
     }
 }

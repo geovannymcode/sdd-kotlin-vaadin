@@ -18,7 +18,9 @@ class CustomerCreateView(
 ) : VerticalLayout() {
 
     internal val nombreField = TextField("Nombre")
+    internal val apellidoField = TextField("Apellido")
     internal val emailField = TextField("Email")
+    internal val direccionField = TextField("Dirección")
     internal val telefonoField = TextField("Teléfono")
     internal val submitButton = Button("Crear cliente")
 
@@ -26,7 +28,9 @@ class CustomerCreateView(
 
     init {
         binder.forField(nombreField).bind("nombre")
+        binder.forField(apellidoField).bind("apellido")
         binder.forField(emailField).bind("email")
+        binder.forField(direccionField).bind("direccion")
         binder.forField(telefonoField).bind("telefono")
 
         submitButton.addClickListener {
@@ -35,7 +39,9 @@ class CustomerCreateView(
                 customerService.create(
                     CustomerRequest(
                         nombre = model.nombre,
+                        apellido = model.apellido,
                         email = model.email,
+                        direccion = model.direccion,
                         telefono = model.telefono
                     )
                 )
@@ -45,6 +51,6 @@ class CustomerCreateView(
             }
         }
 
-        add(nombreField, emailField, telefonoField, submitButton)
+        add(nombreField,  apellidoField, emailField, direccionField, telefonoField,  submitButton)
     }
 }

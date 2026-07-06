@@ -30,6 +30,8 @@ class CustomerCreateViewValidationTest {
         val view = CustomerCreateView(customerService)
         view.emailField.value = "valid@example.com"
         view.telefonoField.value = "+573001234567"
+        view.apellidoField.value = "Pérez"
+        view.direccionField.value = "Calle 123 #45-67"
         // nombreField.value = "" por defecto
 
         view.submitButton._click()
@@ -45,6 +47,8 @@ class CustomerCreateViewValidationTest {
         view.nombreField.value = "Juan García"
         view.emailField.value = "not-an-email"
         view.telefonoField.value = "+573001234567"
+        view.apellidoField.value = "Pérez"
+        view.direccionField.value = "Calle 123 #45-67"
 
         view.submitButton._click()
 
@@ -58,11 +62,45 @@ class CustomerCreateViewValidationTest {
         view.nombreField.value = "Juan García"
         view.emailField.value = "valid@example.com"
         view.telefonoField.value = "300-123-4567"
+        view.apellidoField.value = "Pérez"
+        view.direccionField.value = "Calle 123 #45-67"
 
         view.submitButton._click()
 
         assertThat(view.telefonoField.isInvalid).isTrue()
         assertThat(view.nombreField.isInvalid).isFalse()
         assertThat(view.emailField.isInvalid).isFalse()
+    }
+
+    @Test
+    fun `submit with blank apellido shows inline error`() {
+        val view = CustomerCreateView(customerService)
+        view.nombreField.value = "Juan García"
+        view.emailField.value = "valid@example.com"
+        view.telefonoField.value = "+573001234567"
+        view.direccionField.value = "Calle 123 #45-67"
+        // apellidoField.value = "" por defecto
+
+        view.submitButton._click()
+
+        assertThat(view.apellidoField.isInvalid).isTrue()
+        expectNoNotifications()
+        verifyNoInteractions(customerService)
+    }
+
+    @Test
+    fun `submit with blank direccion shows inline error`() {
+        val view = CustomerCreateView(customerService)
+        view.nombreField.value = "Juan García"
+        view.emailField.value = "valid@example.com"
+        view.telefonoField.value = "+573001234567"
+        view.apellidoField.value = "Pérez"
+        // direccionField.value = "" por defecto
+
+        view.submitButton._click()
+
+        assertThat(view.direccionField.isInvalid).isTrue()
+        expectNoNotifications()
+        verifyNoInteractions(customerService)
     }
 }
